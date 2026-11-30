@@ -1,162 +1,138 @@
-# Patente_web — Gerador de Minutas e Peças Formais do INPI
+# Patente_web — Gerador de Minutas e Assistente de Registro de Software (INPI)
 
-O **Patente_web** é uma aplicação web desenvolvida para automatizar a redação, validação e formatação de pedidos de patentes seguindo rigorosamente as diretrizes e instruções normativas do **INPI** (Instrução Normativa PR nº 30/2013, Portaria nº 14/2024 e Resolução nº 158/2016).
+O **Patente_web** é uma aplicação web estática (**SPA em React 19 + Vite**, hospedada no **GitHub Pages**) desenvolvida como ferramenta independente de apoio à redação e organização de minutas `.docx` de patentes (`PI`, `MU` e `CII`) e ao fluxo de Registro de Programa de Computador (`e-RPC`) com cálculo local de hash **SHA-512**.
 
-A ferramenta opera sob a arquitetura **Local-First com Geração Efêmera (Zero-Storage)**: os dados confidenciais da invenção permanecem salvos exclusivamente no navegador do pesquisador (IndexedDB). No momento da exportação, o backend valida as regras legais com Pydantic v2 e renderiza os documentos Word (.docx) e PDF diretamente na memória RAM, sem salvar nada em disco.
-
----
-
-## 📸 Demonstração da Interface
-
-<!-- Para adicionar screenshots, salve as imagens em docs/assets/ e aponte o caminho abaixo: -->
-<!-- ![Demonstração do Wizard](docs/assets/screenshot-wizard.png) -->
+> **Aviso importante:** Esta ferramenta não é o INPI, não é escritório de propriedade intelectual e não substitui advogado ou agente de propriedade industrial. Valores, códigos de GRU e normas citados (como IN PR nº 30/2013, Portaria nº 14/2024, Resolução nº 158/2016, Lei nº 9.279/96 e Lei nº 9.609/98) podem sofrer alterações — confirme sempre no portal oficial do INPI.
 
 ---
 
-## 📦 Documentos Oficiais Gerados no Pacote (.zip)
+## 🏗️ Arquitetura Local-First (100% no Navegador)
 
-O sistema compila e entrega um pacote compactado contendo as 4 peças formais prontas para o e-Patentes:
+* **Sem backend nesta versão:** toda a geração das minutas `.docx` e o cálculo de hash SHA-512 acontecem localmente no navegador do usuário.
+* **Único `fetch` na mesma origem:** utilizado apenas para carregar os templates `.docx` estáticos da própria aplicação.
+* **Content Security Policy (CSP):** `connect-src 'self' blob:`, restringindo chamadas de rede externas.
+* **Persistência local (IndexedDB):** o rascunho é salvo automaticamente na chave `patente_draft_v1` (debounce de 600 ms). O armazenamento é persistente no dispositivo e **não é criptografado**.
+* **Backup `.json`:** exporta e importa apenas textos e metadados (não inclui imagens em base64).
+* **Sem cookies nem analytics:** a aplicação não instala cookies nem scripts de rastreamento. A hospedagem no GitHub Pages pode registrar IP e logs técnicos de acesso conforme a Política de Privacidade do GitHub.
 
-1. `01_Relatorio_Descritivo.docx`: Relatório descritivo estruturado conforme a modalidade selecionada (PI ou MU).
-2. `02_Quadro_Reivindicatorio.docx`: Reivindicações numeradas com expressão obrigatória *"caracterizado por"* e ponto final único.
-3. `03_Desenhos.docx`: Figuras técnicas e ilustrações anexadas em alta resolução.
-4. `04_Resumo.docx`: Resumo técnico formatado em parágrafo único (50 a 200 palavras).
-*(Opcional: inclui também versões em `.pdf` convertidas via LibreOffice Headless)*.
+---
+
+## 📦 Documentos Gerados no Pacote (.zip)
+
+Para as modalidades de patente (`PI`, `MU` e `CII_SOFTWARE`), o sistema compila localmente no navegador um pacote `.zip` com as 4 minutas em formato `.docx`:
+
+1. `01_Relatorio_Descritivo.docx`: Relatório descritivo estruturado conforme a modalidade selecionada (`PI`, `MU` ou `CII`).
+2. `02_Quadro_Reivindicatorio.docx`: Reivindicações numeradas com expressão *"caracterizado por"* e ponto final único.
+3. `03_Desenhos.docx`: Figuras técnicas anexadas (PNG/JPEG, recodificadas via `<canvas>` para remoção de metadados EXIF).
+4. `04_Resumo.docx`: Resumo técnico em parágrafo único com contador auxiliar de palavras.
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
-### Frontend
-* **React 19** com **TypeScript**
-* **Vite** (Build ultrarrápido)
-* **IndexedDB (`idb-keyval`)** (Persistência Local-First com autosave e debouncing)
-* **Lucide React** (Ícones da interface)
-* **File-Saver** (Download nativo de arquivos binários e backups `.json`)
-
-### Backend
-* **Python 3.12** com **FastAPI**
-* **Pydantic v2** (Validação estrita de tipos e regras legais do INPI)
-* **python-docx-template (`docxtpl`)** (Injeção de templates em memória RAM via `io.BytesIO`)
-* **LibreOffice Headless** (Conversão automatizada de `.docx` para `.pdf`)
+* **React 19** + **TypeScript** + **Vite 6**
+* **IndexedDB (`idb-keyval`)** — persistência local com autosave e debounce de 600 ms
+* **`docxtemplater` + `pizzip` + `jszip` + `file-saver`** — geração local de `.docx` e empacotamento `.zip` no navegador
+* **Web Crypto API (`crypto.subtle.digest`)** — cálculo local de hash **SHA-512**
+* **Lucide React** — ícones da interface
+* **Vitest** — testes automatizados
 
 ---
 
-## 🧭 O Wizard Dinâmico de 6 Etapas
+## 🧭 Fluxos do Assistente
 
-### Fluxo A — Patentes (`PI`, `MU` e `CII_SOFTWARE`)
-1. **Modalidade & Triagem:** Seleção guiada entre Patente de Invenção (PI), Modelo de Utilidade (MU) e Software (com triagem automática entre Registro e-RPC e Patente CII).
-2. **Relatório Descritivo:** Formulários dinâmicos com seções exclusivas para cada modalidade (incluindo *Efeito Técnico Alcançado* e *Arquitetura de Execução* para CII conforme Resolução INPI nº 158/2016).
-3. **Quadro Reivindicatório:** Gerenciador com suporte a reivindicações dependentes e independentes, reordenação automática e visualização do texto formatado.
-4. **Desenhos Técnicos:** Upload e pré-visualização de imagens (PNG/JPEG) com breve descrição técnica.
-5. **Resumo Formal:** Editor com contador de palavras em tempo real alertando o cumprimento da meta legal (50 a 200 palavras).
-6. **Exportação:** Painel de revisão geral, checklist de pendências e botão de download do pacote `.zip`.
+### Fluxo A — Patentes (`PI`, `MU` e `CII_SOFTWARE` — 6 Etapas)
+1. **Modalidade & Triagem:** seleção orientativa entre `PI`, `MU` e `Software` (triagem entre `e-RPC` e `CII`), com aviso de novidade prévia ao depósito.
+2. **Relatório Descritivo:** campos dinâmicos por modalidade (incluindo *Efeito Técnico Alcançado* e *Arquitetura de Execução* para `CII`), com alerta sobre publicação futura e dados pessoais de terceiros.
+3. **Quadro Reivindicatório:** reivindicações independentes e dependentes com pré-visualização da formatação final.
+4. **Desenhos Técnicos:** upload de PNG/JPEG (até 5 MB por imagem, até 20 figuras) com remoção local de metadados EXIF via `<canvas>`.
+5. **Resumo Formal:** editor com contagem auxiliar de palavras (faixa de referência: 50 a 200 palavras).
+6. **Exportação:** resumo de pendências, confirmação obrigatória de revisão final e geração local do `.zip` com os arquivos `.docx`.
 
-### Fluxo B — Registro de Programa de Computador (`RPC` / e-RPC — Lei nº 9.609/98 — 3 Passos Enxutos)
-1. **Modalidade, Triagem & Dicas Jurídicas:** Triagem da natureza da obra (Software Puro vs. Inovação CII), guia prático sobre taxa atual (**R$ 210,00** na GRU Código 730), emissão automática da Declaração de Veracidade pela plataforma do governo (assinada via Gov.br), direitos morais/patrimoniais e proteção complementar de layout via Desenho Industrial (DI).
-2. **Gerador e Validador de Resumo Hash SHA-512:** Cálculo criptográfico 100% local no navegador via *Web Crypto API* (sem envio do código-fonte ao servidor) e validação estrita de 128 caracteres hexadecimais com bloqueio de caracteres inválidos.
-3. **Checklist de Registro no INPI:** Controle interativo de etapas (emissão e pagamento prévio da GRU de R$ 210,00, assinatura digital da Declaração de Veracidade pelo Gov.br, preenchimento no e-RPC e acompanhamento na Revista RPI), com bloqueio numérico para o número da GRU e painel rápido para copiar o Hash SHA-512.
-
----
+### Fluxo B — Registro de Programa de Computador (`RPC` / e-RPC — 3 Etapas)
+1. **Modalidade, Triagem & Dicas:** orientação inicial sobre `e-RPC` (Lei nº 9.609/98) e referência de taxa/GRU (confirmar valores vigentes no portal do INPI).
+2. **Gerador e Validador de Hash SHA-512:** cálculo local via Web Crypto API, validação de 128 caracteres hexadecimais e alerta de cadeia de custódia.
+3. **Checklist de Registro no INPI:** acompanhamento das etapas (GRU, pagamento prévio, assinatura via Gov.br, protocolo e-RPC e acompanhamento na RPI) com alerta sobre área de transferência e atualização de taxas.
 
 ---
 
-## 🚀 Como Executar o Projeto
+## 🚀 Como Executar Localmente
 
-Você pode executar o projeto de duas formas: usando **Docker Compose** (recomendado para testes integrados e servidores) ou **manualmente no ambiente local** (ideal para desenvolvimento ativo).
-
-### Opção 1: Executar com Docker Compose (Mais Simples)
-
-Não exige instalação prévia de Python, Node ou LibreOffice no computador:
+### Desenvolvimento (Node.js + Vite)
 
 ```bash
 # 1. Clonar o repositório
-git clone https://github.com/Johnthefive/Patente_web.git
-cd Patente_web
+git clone https://github.com/JohnThefive/patente-web-static.git
+cd patente-web-static/frontend
 
-# 2. Construir e iniciar os containers (Frontend + Backend)
-docker compose up --build
-```
-
-* **Frontend:** Acesse em [http://localhost:5173](http://localhost:5173)
-* **Backend API & Swagger:** Acesse em [http://localhost:8000/docs](http://localhost:8000/docs)
-
-Para parar os containers:
-```bash
-docker compose down
-```
-
----
-
-### Opção 2: Executar Manualmente no Ambiente Local (Desenvolvimento Ativo)
-
-#### 1. Backend (FastAPI + Python 3.12)
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate    # No Windows: .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-* Executar testes do backend: `pytest -v`
-
-#### 2. Frontend (React 19 + Vite)
-Em outro terminal:
-```bash
-cd frontend
+# 2. Instalar dependências
 npm install
+
+# 3. Iniciar servidor de desenvolvimento
 npm run dev
 ```
-* Executar testes do frontend: `npm test`
+
+### Build de Produção e Testes
+
+```bash
+cd frontend
+npm test        # Executa a suíte Vitest
+npm run build   # Compila TypeScript e gera bundle estático em frontend/dist/
+npm run preview # Pré-visualiza o build estático localmente
+```
+
+### Servir Estático com Docker (Opcional)
+
+```bash
+cd frontend
+docker build -t patente-web-static .
+docker run -p 8080:80 patente-web-static
+```
 
 ---
 
-![Texto alternativo da imagem](docs/assets/tela_inicial_patenweb.png)
+![Tela inicial do Patente_web](docs/assets/tela_inicial_patenweb.png)
 
 ---
 
 ## 🏛️ Decisões de Arquitetura (ADRs)
 
-As decisões de engenharia e segurança estão documentadas na pasta [`docs/adr/`](docs/adr/):
-
-* **[ADR 001](docs/adr/001-arquitetura-local-first-zero-storage.md):** Adoção de Arquitetura Local-First (IndexedDB) e Geração Efêmera (Zero-Storage).
-* **[ADR 002](docs/adr/002-rotas-da-api.md):** Documentação das Rotas da API e especificações dos Payloads JSON.
-* **[ADR 003](docs/adr/003%20-%20guia-registro-software-e-hash.md):** Guia do Registro de Software (e-RPC), Criptografia Hash SHA-512 e Requisitos Não-Funcionais (RNF01 a RNF04).
-* **[ADR 004](docs/adr/004-blindagem-seguranca-e-conteinerizacao-docker.md):** Blindagem de Segurança em Memória RAM e Conteinerização (Docker & Compose).
+* **[ADR 001](docs/adr/001-arquitetura-local-first-zero-storage.md):** Arquitetura Estática Local-First (IndexedDB e Geração Local de `.docx`).
+* **[ADR 002](docs/adr/002-rotas-da-api.md):** Referência histórica de contratos/payloads de versões anteriores com backend.
+* **[ADR 003](docs/adr/003%20-%20guia-registro-software-e-hash.md):** Guia do Registro de Software (`e-RPC`), Hash SHA-512 e Requisitos Não-Funcionais.
+* **[ADR 004](docs/adr/004-blindagem-seguranca-e-conteinerizacao-docker.md):** Medidas de Segurança no Navegador (CSP, Sanitização, EXIF) e Empacotamento Estático.
 
 ---
 
 ## 📂 Estrutura de Diretórios
 
 ```text
-Patente_web/
-├── backend/
-│   ├── app/
-│   │   ├── db/
-│   │   │   └── metadata_logger.py    # Auditoria anônima de metadados
-│   │   ├── models/
-│   │   │   └── patent_schemas.py     # Schemas Pydantic v2 (PI, MU e CII)
-│   │   ├── routers/
-│   │   │   └── patent_router.py      # Rotas REST de exportação do .zip
-│   │   ├── services/
-│   │   │   ├── docx_generator.py     # Motor docxtpl efêmero em RAM
-│   │   │   └── formatadores.py       # Cabeçalhos e paginação Word
-│   │   └── main.py                   # Ponto de entrada FastAPI e CORS
-│   ├── templates/
-│   │   ├── templates_mu/             # Templates Word (.docx) otimizados para MU
-│   │   └── templates_pi/             # Templates Word (.docx) otimizados para PI
-│   └── requirements.txt              # Dependências Python
+patente-web-static/
+├── .github/workflows/
+│   └── deploy.yml                  # Deploy automático da SPA no GitHub Pages
+├── docs/
+│   ├── adr/                        # Registros de Decisão de Arquitetura
+│   └── assets/                     # Imagens da documentação
 ├── frontend/
+│   ├── public/templates/           # Templates Word (.docx) servidos same-origin
 │   ├── src/
-│   │   ├── features/patentes/
-│   │   │   ├── components/           # Componentes dos 6 Steps e WizardStepper
-│   │   │   └── types/                # Contratos TypeScript sincronizados com backend
-│   │   ├── hooks/                    # usePatenteDraft (IndexedDB) e useDebounce
-│   │   ├── services/                 # PatenteFastApi (fetch e download via file-saver)
-│   │   ├── app.tsx                   # Orquestrador principal do Wizard
-│   │   └── main.tsx                  # Ponto de entrada React
+│   │   ├── components/ui/          # Modais acessíveis, StepNotice e rodapé legal
+│   │   ├── data/                   # Textos centralizados de avisos e versão (avisos.ts)
+│   │   ├── features/patentes/      # Etapas do wizard, validações e tipos
+│   │   ├── hooks/                  # usePatenteDraft (IndexedDB) e useDebounce
+│   │   ├── services/               # Geradores .docx locais e hash SHA-512
+│   │   ├── utils/                  # Persistência de storage, sanitização EXIF e guard
+│   │   ├── app.tsx                 # Orquestrador principal do Wizard
+│   │   └── main.tsx                # Ponto de entrada React
+│   ├── Dockerfile                  # Build estático opcional com Nginx
+│   ├── index.html                  # HTML raiz com CSP restritiva
 │   ├── package.json
 │   └── vite.config.ts
-└── docs/
-    └── adr/                          # Registros de Decisão de Arquitetura
+└── README.md
 ```
+
+---
+
+## 📄 Licença
+
+Recomenda-se adicionar um arquivo `LICENSE` na raiz do repositório (ex.: MIT ou Apache-2.0) para formalizar os termos de uso e redistribuição do código-fonte.

@@ -1,6 +1,8 @@
 import React from "react";
 import { ModalidadePatente } from "../types/TiposPatentes";
 import { FAQ_JURIDICO_SOFTWARE, TAXA_ATUAL_RPC_REAIS, CODIGO_GRU_RPC } from "../data/tabelasInpiRpc";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
 import {
     Cpu,
     Wrench,
@@ -37,6 +39,14 @@ export const StepModalidade: React.FC<StepModalidadeProps> = ({
                     Selecione a categoria adequada conforme a Lei de Propriedade Industrial (Lei nº 9.279/1996) ou a Lei de Software (Lei nº 9.609/1998).
                 </p>
             </div>
+
+            <StepNotice variant="danger" title={AVISOS_ETAPAS.etapa1Novidade.titulo}>
+                {AVISOS_ETAPAS.etapa1Novidade.texto}
+            </StepNotice>
+
+            <StepNotice variant="info" title={AVISOS_ETAPAS.etapa1Triagem.titulo}>
+                {AVISOS_ETAPAS.etapa1Triagem.texto}
+            </StepNotice>
 
             <div className="modalidade-grid">
                 {/* PI */}

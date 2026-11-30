@@ -1,5 +1,8 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { DesenhoItem, ModalidadePatente } from "../types/TiposPatentes";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
+import { sanitizarImagemSemExif, MAX_FIGURAS_PEDIDO } from "../../../utils/sanitizeImage";
 import { Image as ImageIcon, Plus, Trash2, Upload, AlertCircle, Info } from "lucide-react";
 
 interface StepDesenhosProps {
@@ -15,11 +18,18 @@ export const StepDesenhos: React.FC<StepDesenhosProps> = ({
 }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const indexAlvoRef = useRef<number | null>(null);
+    const [erroUpload, setErroUpload] = useState<string | null>(null);
 
     const isMU = modalidade === "MU";
     const isSoftware = modalidade === "CII_SOFTWARE";
+    const atingiuLimiteFiguras = desenhos.length >= MAX_FIGURAS_PEDIDO;
 
     const handleAdicionarFigura = () => {
+        if (atingiuLimiteFiguras) {
+            setErroUpload(`Limite máximo de ${MAX_FIGURAS_PEDIDO} figuras por pedido atingido.`);
+            return;
+        }
+        setErroUpload(null);
         const novaFigura: DesenhoItem = {
             numero_figura: `${desenhos.length + 1}`,
             imagem_base64: null,
@@ -29,6 +39,7 @@ export const StepDesenhos: React.FC<StepDesenhosProps> = ({
     };
 
     const handleRemoverFigura = (index: number) => {
+        setErroUpload(null);
         const filtradas = desenhos.filter((_, i) => i !== index);
         onChangeDesenhos(filtradas);
     };
@@ -50,17 +61,18 @@ export const StepDesenhos: React.FC<StepDesenhosProps> = ({
         }
     };
 
-    const handleArquivoSelecionado = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleArquivoSelecionado = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         const index = indexAlvoRef.current;
         if (!file || index === null) return;
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const base64 = event.target?.result as string;
-            handleAtualizarFigura(index, { imagem_base64: base64 });
-        };
-        reader.readAsDataURL(file);
+        setErroUpload(null);
+        try {
+            const { dataUrl } = await sanitizarImagemSemExif(file);
+            handleAtualizarFigura(index, { imagem_base64: dataUrl });
+        } catch (err: any) {
+            setErroUpload(err?.message || "Não foi possível carregar a imagem selecionada.");
+        }
     };
 
     return (
@@ -88,11 +100,26 @@ export const StepDesenhos: React.FC<StepDesenhosProps> = ({
                         type="button"
                         className="btn btn-primary btn-sm"
                         onClick={handleAdicionarFigura}
+                        disabled={atingiuLimiteFiguras}
                     >
                         <Plus size={16} /> Adicionar Figura
                     </button>
                 </div>
             </div>
+
+            <StepNotice variant="warning" title={AVISOS_ETAPAS.etapa4Desenhos.titulo}>
+                <ul>
+                    {AVISOS_ETAPAS.etapa4Desenhos.itens.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                    ))}
+                </ul>
+            </StepNotice>
+
+            {erroUpload && (
+                <StepNotice variant="danger" title="Imagem não aceita">
+                    {erroUpload}
+                </StepNotice>
+            )}
 
             {/* Aviso condicional para MU ou Software */}
             {isMU && desenhos.length === 0 && (

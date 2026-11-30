@@ -1,45 +1,35 @@
-# ADR 004: Blindagem de Segurança em Memória RAM e Conteinerização (Docker & Compose)
+# ADR 004: Segurança no Navegador, Remoção de EXIF e Empacotamento Estático
 
-* **Status:** Aceito
-* **Data:** Outubro de 2026
+* **Status:** Aceito (Atualizado para arquitetura estática)
+* **Data:** Novembro de 2026
 
 ## Contexto e Problema
-A geração das minutas oficiais do INPI opera sob o paradigma *Zero-Storage* com buffers efêmeros `io.BytesIO` na memória RAM. No entanto, por lidar com segredos industriais inéditos e informações confidenciais de inventores, uma auditoria de segurança e modelagem de ameaças identificou vulnerabilidades que precisavam de mitigação na camada de aplicação:
+Com a migração do **Patente_web** para uma SPA estática hospedada no GitHub Pages (sem backend Python/FastAPI nem conversão PDF via LibreOffice), o modelo de ameaças passou a concentrar-se integralmente no ambiente do navegador e nos arquivos manipulados localmente:
 
-1. **Injeção de XML e Corrupção de .DOCX:** A biblioteca `docxtpl` por padrão não escapava caracteres XML (`<`, `>`, `&`), permitindo que caracteres matemáticos ou tags maliciosas quebrassem a estrutura do Word.
-2. **Exaustão de Memória (DoS / OOM):** Ausência de limites de tamanho em imagens Base64 e listas de figuras/reivindicações, possibilitando ataques de negação de serviço ao sobrecarregar a RAM.
-3. **Executáveis Disfarçados:** Risco de envio de binários maliciosos ou scripts disfarçados em Base64 no lugar de imagens reais.
-4. **Fuga de Dados para Disco na Conversão PDF:** O LibreOffice Headless utilizava `/tmp` temporário padrão do sistema operacional, que em muitos servidores é mapeado em disco físico SSD (não em RAM).
-5. **Vazamento de Estrutura em Erros 500:** Exceções não tratadas podiam expor caminhos internos de diretórios do servidor.
-6. **Dependência de Ambiente Host:** A instalação manual de Python 3.12, Node.js e LibreOffice no sistema operacional hospedeiro dificultava a replicação do ambiente em produção e na nuvem.
+1. **Exfiltração de dados por scripts ou conexões indevidas:** necessidade de restringir conexões de saída para que o conteúdo da invenção não seja enviado a servidores externos.
+2. **Metadados EXIF em imagens técnicas:** fotos tiradas por celulares ou câmeras podem conter localização GPS, modelo do dispositivo e data/hora.
+3. **Abuso de memória no navegador:** envio de arquivos muito grandes ou dezenas de imagens em base64 no IndexedDB pode causar travamento ou erro de cota.
+4. **Riscos operacionais do dispositivo do usuário:** ausência de criptografia em repouso no IndexedDB, modo privado, histórico da área de transferência e uso em máquinas compartilhadas.
+5. **Ações destrutivas acidentais:** substituição do rascunho ao preencher exemplo, importar `.json` ou limpar dados sem confirmação clara.
 
 ---
 
 ## Decisões Arquiteturais
 
-### 1. Blindagem de Segurança da Aplicação (Hardening em RAM)
-* **Escape Obrigatório de XML:** Todas as renderizações do `docxtpl` foram configuradas com `doc.render(contexto, autoescape=True)`.
-* **Validação de Magic Bytes e Limites Anti-DoS:** No schema Pydantic `DesenhoItem`, as imagens Base64 são inspecionadas em nível binário, aceitando exclusivamente assinaturas autênticas de PNG (`\x89PNG\r\n\x1a\n`) ou JPEG (`\xff\xd8\xff`). Foram impostos tetos de ~5 MB por figura, no máximo 20 figuras e 50 reivindicações por pacote.
-* **Isolamento de Conversão em RAM (`/dev/shm`):** A conversão de PDF via LibreOffice foi redirecionada para a partição `tmpfs` em memória RAM (`/dev/shm`), com perfil isolado (`-env:UserInstallation`) e destruição imediata (`unlink`) de cada arquivo temporário no bloco `finally`.
-* **Descarte Explícito de Buffers:** Dicionários de bytes em memória RAM são explicitamente limpos com `.clear()` logo após a escrita no ZIP, e os buffers são fechados.
-* **Sanitização de Erros e Headers de Segurança:** As respostas HTTP 500 devolvem mensagens genéricas (sem expor `str(exc)` ou caminhos internos) e o header `X-Content-Type-Options: nosniff` foi incluído.
+### 1. Medidas de Segurança na Camada Frontend
+* **Content Security Policy (CSP) em `frontend/index.html`:** política declarada no `<head>` restringindo conexões a `connect-src 'self' blob:`, `object-src 'none'` e `base-uri 'self'`.
+* **Remoção local de metadados EXIF via `<canvas>`:** ao anexar figuras PNG/JPEG (`frontend/src/utils/sanitizeImage.ts`), a imagem é validada (formato PNG/JPEG, limite de 5 MB por imagem e até 20 figuras por pedido) e recodificada localmente em `<canvas>` antes de ser gravada no IndexedDB.
+* **Transparência e Avisos Contextuais:** modal inicial versionado (`localStorage` armazena apenas booleano + versão), rodapé fixo com páginas de Segurança, Privacidade (LGPD) e Termos de Uso, avisos contextuais por etapa (`<StepNotice>`) e detecção de `navigator.storage.persist()` / modo privado.
+* **Confirmação em Ações Destrutivas:** modal acessível exigindo confirmação antes de sobrescrever ou apagar o rascunho, com opção de baixar backup `.json` antes e alerta para importar apenas arquivos de origem confiável.
+* **Sem cookies nem analytics:** nenhum rastreador de terceiros é incluído no bundle.
 
-### 2. Conteinerização Portátil com Docker e Docker Compose
-* **Backend (`backend/Dockerfile`):** Base `python:3.12-slim-bookworm` contendo o `libreoffice-writer-nogui`, fontes padrão de renderização (`fonts-dejavu-core`, `fonts-liberation`), execução sob usuário não-root (`appuser`) e healthcheck embutido.
-* **Frontend (`frontend/Dockerfile`):** Arquitetura multi-stage:
-  - *Estágio 1 (Builder):* `node:22-alpine` para instalar dependências e compilar o bundle estático otimizado com Vite.
-  - *Estágio 2 (Runner):* `nginx:alpine` (~25 MB) para servir os arquivos estáticos e gerenciar conexões.
-* **Nginx Otimizado (`frontend/nginx.conf`):** Configurado com roteamento SPA (`try_files $uri $uri/ /index.html;`), compressão Gzip, cache imutável de assets e proxy reverso transparente de `/api/` para o container do backend.
-* **Orquestração (`docker-compose.yml`):** Integra frontend e backend com mapeamento de portas (`5173:80` e `8000:8000`), sincronização por healthcheck e alocação de partição em RAM dedicada (`tmpfs: /dev/shm:size=512M`) dentro do container.
+### 2. Empacotamento e Hospedagem Estática
+* **GitHub Pages (`.github/workflows/deploy.yml`):** build estático gerado com `vite build` (`base: './'`) e publicado diretamente como site estático.
+* **Docker Opcional (`frontend/Dockerfile` + `frontend/nginx.conf`):** mantido como opção para auto-hospedagem estática em Nginx multi-stage (`node:22-alpine` → `nginx:alpine`), sem necessidade de container de backend ou LibreOffice.
 
 ---
 
-## Consequências
-
-* **Positivas:**
-  - Imunidade contra injeção de XML, corrupção de minutas Word e upload de arquivos falsificados.
-  - Proteção contra ataques de negação de serviço por estouro de memória (OOM).
-  - Garantia de que nenhum fragmento de documento de patente permanece gravado em disco rígido durante as conversões.
-  - Portabilidade total: o sistema sobe em qualquer servidor Linux, nuvem ou computador com um único comando (`docker compose up --build`), sem exigir instalação de LibreOffice, Python ou Node.js no host.
-* **Negativas / Mitigações:**
-  - Para desenvolvimento diário de telas, a execução direta nativa (`npm run dev` e `uvicorn`) continua recomendada para usufruir do Hot Module Reload (HMR) instantâneo; o Docker Compose fica reservado para testes de integração e deploy em produção.
+## Limitações Reconhecidas
+* A execução estática no navegador **não protege** contra extensões maliciosas instaladas no navegador do usuário, malware no sistema operacional, acesso físico de terceiros ao dispositivo ou sincronização de perfil do navegador.
+* Os dados salvos no IndexedDB e os arquivos `.json`/`.zip`/`.docx` baixados não são criptografados em repouso.
+* A aplicação depende de pacotes npm de terceiros empacotados no build (`docxtemplater`, `pizzip`, `jszip`, `idb-keyval`, `react`, `lucide-react`), que devem ser mantidos atualizados.

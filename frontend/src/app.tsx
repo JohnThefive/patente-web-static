@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect, useReducer } from "react";
 import { usePatenteDraft } from "./hooks/usePatenteDraft";
 import { WizardStepper } from "./features/patentes/components/WizardStepper";
 import { StepModalidade } from "./features/patentes/components/StepModalidade";
@@ -10,6 +10,25 @@ import { StepExport } from "./features/patentes/components/StepExport";
 import { StepRpcHash } from "./features/patentes/components/StepRpcHash";
 import { StepRpcChecklist } from "./features/patentes/components/StepRpcChecklist";
 import { obterPendenciasDaEtapa } from "./features/patentes/utils/validacaoEtapas";
+import { StepNotice } from "./components/ui/StepNotice";
+import { WelcomeModal } from "./components/ui/WelcomeModal";
+import { ConfirmActionModal } from "./components/ui/ConfirmActionModal";
+import { LegalInfoModal } from "./components/ui/LegalInfoModal";
+import { AppFooter } from "./components/ui/AppFooter";
+import {
+    AVISOS_CABECALHO,
+    LegalSectionId,
+    lerAceiteAvisoInicial,
+    salvarAceiteAvisoInicial
+} from "./data/avisos";
+import {
+    destructiveGuardReducer,
+    ESTADO_INICIAL_GUARD
+} from "./utils/destructiveActionGuard";
+import {
+    StoragePersistenceStatus,
+    verificarPersistenciaArmazenamento
+} from "./utils/storagePersistence";
 import {
     FileText,
     Download,
@@ -27,6 +46,11 @@ import {
 export const App: React.FC = () => {
     const [etapaAtual, setEtapaAtual] = useState<number>(1);
     const [tentouAvancarComErro, setTentouAvancarComErro] = useState<boolean>(false);
+    const [avisoAceito, setAvisoAceito] = useState<boolean>(() => lerAceiteAvisoInicial());
+    const [secaoLegalAberta, setSecaoLegalAberta] = useState<LegalSectionId | null>(null);
+    const [guardState, dispatchGuard] = useReducer(destructiveGuardReducer, ESTADO_INICIAL_GUARD);
+    const [statusArmazenamento, setStatusArmazenamento] =
+        useState<StoragePersistenceStatus>("verificando");
     const fileImportRef = useRef<HTMLInputElement>(null);
 
     const {
@@ -41,6 +65,16 @@ export const App: React.FC = () => {
         resetarRascunho
     } = usePatenteDraft();
 
+    useEffect(() => {
+        let ativo = true;
+        verificarPersistenciaArmazenamento().then((status) => {
+            if (ativo) setStatusArmazenamento(status);
+        });
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
     const isRpc = rascunho.modalidade === "RPC";
     const totalEtapas = isRpc ? 3 : 6;
     const etapaEfetiva = Math.min(etapaAtual, totalEtapas);
@@ -48,9 +82,25 @@ export const App: React.FC = () => {
     const pendenciasEtapaAtual = obterPendenciasDaEtapa(etapaEfetiva, rascunho);
     const etapaAtualValida = pendenciasEtapaAtual.length === 0;
 
-    const handlePreencherExemplo = async () => {
-        await carregarExemploTeste();
-        setTentouAvancarComErro(false);
+    const handleAceitarAvisoInicial = () => {
+        salvarAceiteAvisoInicial();
+        setAvisoAceito(true);
+    };
+
+    const handleConfirmarAcaoDestrutiva = async () => {
+        const acao = guardState.acaoPendente;
+        dispatchGuard({ type: "CONFIRMAR" });
+
+        if (acao === "preencherExemplo") {
+            await carregarExemploTeste();
+            setTentouAvancarComErro(false);
+        } else if (acao === "carregarRascunho") {
+            fileImportRef.current?.click();
+        } else if (acao === "limpar") {
+            await resetarRascunho();
+            setEtapaAtual(1);
+            setTentouAvancarComErro(false);
+        }
     };
 
     const handleImportarArquivo = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,17 +117,6 @@ export const App: React.FC = () => {
             if (fileImportRef.current) {
                 fileImportRef.current.value = "";
             }
-        }
-    };
-
-    const handleNovoRascunho = async () => {
-        const confirmou = window.confirm(
-            "Tem certeza que deseja iniciar um novo rascunho? Todos os dados não exportados serão substituídos."
-        );
-        if (confirmou) {
-            await resetarRascunho();
-            setEtapaAtual(1);
-            setTentouAvancarComErro(false);
         }
     };
 
@@ -138,6 +177,22 @@ export const App: React.FC = () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
+    const tooltipStatusSalvamento =
+        statusPersistencia === "erro"
+            ? AVISOS_CABECALHO.tooltipErro
+            : statusPersistencia === "salvando"
+                ? AVISOS_CABECALHO.tooltipSalvando
+                : statusPersistencia === "carregando"
+                    ? AVISOS_CABECALHO.tooltipCarregando
+                    : ultimoSalvamento
+                        ? `${AVISOS_CABECALHO.tooltipSalvo} (${ultimoSalvamento.toLocaleTimeString()})`
+                        : AVISOS_CABECALHO.tooltipSalvo;
+
+    const exibirAlertaArmazenamento =
+        statusArmazenamento === "nao-persistente" ||
+        statusArmazenamento === "modo-privado" ||
+        statusArmazenamento === "indisponivel";
+
     return (
         <div className="app-container">
             {/* Input oculto para importação de rascunho JSON */}
@@ -147,6 +202,28 @@ export const App: React.FC = () => {
                 style={{ display: "none" }}
                 accept=".json,application/json"
                 onChange={handleImportarArquivo}
+            />
+
+            {/* Modal de aviso inicial (1ª visita ou mudança de versão) */}
+            <WelcomeModal
+                isOpen={!avisoAceito && secaoLegalAberta === null}
+                onAccept={handleAceitarAvisoInicial}
+                onOpenSaibaMais={(secao) => setSecaoLegalAberta(secao)}
+            />
+
+            {/* Modal de confirmação para ações destrutivas */}
+            <ConfirmActionModal
+                acao={guardState.acaoPendente}
+                onCancel={() => dispatchGuard({ type: "CANCELAR" })}
+                onConfirm={handleConfirmarAcaoDestrutiva}
+                onBaixarBackup={exportarRascunhoJson}
+            />
+
+            {/* Modal das 3 páginas legais / segurança */}
+            <LegalInfoModal
+                secaoAtiva={secaoLegalAberta}
+                onChangeSecao={(secao) => setSecaoLegalAberta(secao)}
+                onClose={() => setSecaoLegalAberta(null)}
             />
 
             {/* Cabeçalho da Aplicação */}
@@ -167,15 +244,13 @@ export const App: React.FC = () => {
                     {/* Status de Persistência no IndexedDB */}
                     <div
                         className={`save-status-pill ${statusPersistencia}`}
-                        title={
-                            ultimoSalvamento
-                                ? `Salvo localmente às ${ultimoSalvamento.toLocaleTimeString()}`
-                                : "Armazenado com segurança no seu navegador"
-                        }
+                        title={tooltipStatusSalvamento}
+                        aria-label={tooltipStatusSalvamento}
                     >
                         {statusPersistencia === "salvando" && <Loader2 size={13} className="animate-spin" />}
                         {statusPersistencia === "salvo" && <ShieldCheck size={14} />}
                         {statusPersistencia === "carregando" && <Loader2 size={13} className="animate-spin" />}
+                        {statusPersistencia === "erro" && <AlertTriangle size={14} />}
                         <span>
                             {statusPersistencia === "salvando" && "Salvando rascunho..."}
                             {statusPersistencia === "salvo" && "Salvo no navegador"}
@@ -188,8 +263,8 @@ export const App: React.FC = () => {
                     <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        onClick={handlePreencherExemplo}
-                        title="Preencher todos os campos com dados de exemplo do INPI para a modalidade selecionada"
+                        onClick={() => dispatchGuard({ type: "SOLICITAR", acao: "preencherExemplo" })}
+                        title="Preencher todos os campos com dados de exemplo do INPI para a modalidade selecionada (sobrescreve o rascunho atual)"
                         style={{ color: "var(--color-primary)", borderColor: "#bfdbfe", backgroundColor: "#eff6ff" }}
                     >
                         <FlaskConical size={14} /> Preencher Exemplo
@@ -200,7 +275,7 @@ export const App: React.FC = () => {
                         type="button"
                         className="btn btn-secondary btn-sm"
                         onClick={exportarRascunhoJson}
-                        title="Baixar cópia de segurança em formato .json"
+                        title="Baixar cópia de segurança em formato .json (apenas textos, sem imagens)"
                     >
                         <Download size={14} /> Baixar Rascunho (.json)
                     </button>
@@ -208,8 +283,8 @@ export const App: React.FC = () => {
                     <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        onClick={() => fileImportRef.current?.click()}
-                        title="Carregar rascunho salvo anteriormente"
+                        onClick={() => dispatchGuard({ type: "SOLICITAR", acao: "carregarRascunho" })}
+                        title="Carregar rascunho .json salvo anteriormente (sobrescreve o rascunho atual)"
                     >
                         <Upload size={14} /> Carregar Rascunho
                     </button>
@@ -217,8 +292,8 @@ export const App: React.FC = () => {
                     <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        onClick={handleNovoRascunho}
-                        title="Limpar formulário e começar novo pedido"
+                        onClick={() => dispatchGuard({ type: "SOLICITAR", acao: "limpar" })}
+                        title="Apagar o rascunho atual e começar novo pedido"
                     >
                         <RotateCcw size={14} /> Limpar
                     </button>
@@ -227,6 +302,26 @@ export const App: React.FC = () => {
 
             {/* Conteúdo Principal do Wizard */}
             <main className="main-content">
+                {/* Alerta de erro ao salvar no IndexedDB */}
+                {statusPersistencia === "erro" && (
+                    <StepNotice
+                        variant="danger"
+                        title={AVISOS_CABECALHO.alertaErroSalvamento.titulo}
+                    >
+                        {AVISOS_CABECALHO.alertaErroSalvamento.texto}
+                    </StepNotice>
+                )}
+
+                {/* Alerta de modo privado ou armazenamento não persistente */}
+                {exibirAlertaArmazenamento && statusPersistencia !== "erro" && (
+                    <StepNotice
+                        variant="warning"
+                        title={AVISOS_CABECALHO.alertaArmazenamentoNaoPersistente.titulo}
+                    >
+                        {AVISOS_CABECALHO.alertaArmazenamentoNaoPersistente.texto}
+                    </StepNotice>
+                )}
+
                 {/* Stepper Dinâmico de Navegação (3 Etapas para e-RPC / 6 Etapas para Patentes) */}
                 <WizardStepper
                     etapaAtual={etapaEfetiva}
@@ -385,6 +480,9 @@ export const App: React.FC = () => {
                     )}
                 </footer>
             </main>
+
+            {/* Rodapé Fixo com links para Segurança, Privacidade (LGPD) e Termos de Uso */}
+            <AppFooter onOpenSecao={(secao) => setSecaoLegalAberta(secao)} />
         </div>
     );
 };

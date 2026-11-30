@@ -1,5 +1,7 @@
 import React from "react";
 import { ResumoPI } from "../types/TiposPatentes";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
 import { Award, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
 interface StepResumoProps {
@@ -39,6 +41,10 @@ export const StepResumo: React.FC<StepResumoProps> = ({
                     O resumo deve constituir uma síntese concisa da matéria técnica descrita no relatório, permitindo uma clara compreensão do problema e da solução inventiva (Art. 24 da LPI e IN 30/2013).
                 </p>
             </div>
+
+            <StepNotice variant="info" title={AVISOS_ETAPAS.etapa5Resumo.titulo}>
+                {AVISOS_ETAPAS.etapa5Resumo.texto}
+            </StepNotice>
 
             {/* Título do Resumo */}
             <div className="form-group">

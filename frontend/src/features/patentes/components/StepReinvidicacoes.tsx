@@ -1,5 +1,7 @@
 import React from "react";
 import { ReivindicacaoItem } from "../types/TiposPatentes";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
 import { ListOrdered, Plus, Trash2, Info, CheckCircle2 } from "lucide-react";
 
 interface StepReinvidicacoesProps {
@@ -82,6 +84,10 @@ export const StepReinvidicacoes: React.FC<StepReinvidicacoesProps> = ({
                     </button>
                 </div>
             </div>
+
+            <StepNotice variant="warning" title={AVISOS_ETAPAS.etapa3Reivindicacoes.titulo}>
+                {AVISOS_ETAPAS.etapa3Reivindicacoes.texto}
+            </StepNotice>
 
             <div className="info-alert">
                 <Info size={18} style={{ flexShrink: 0 }} />

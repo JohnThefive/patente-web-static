@@ -1,6 +1,8 @@
 import React, { useRef, useState } from "react";
 import { RegistroSoftwareRPCDraft } from "../types/TiposPatentes";
 import { gerarHashSha512Arquivo, validarHashSha512 } from "../../../services/hashGenerator";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
 import {
     Fingerprint,
     Upload,
@@ -10,7 +12,6 @@ import {
     Copy,
     Check,
     Loader2,
-    Lock,
     Ban
 } from "lucide-react";
 
@@ -127,25 +128,10 @@ export const StepRpcHash: React.FC<StepRpcHashProps> = ({
                 </p>
             </div>
 
-            {/* SELO ZERO-STORAGE DE SEGURANÇA DO CÓDIGO-FONTE */}
-            <div
-                style={{
-                    background: "#f0fdf4",
-                    border: "1px solid #86efac",
-                    borderRadius: "10px",
-                    padding: "0.9rem 1.15rem",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.75rem",
-                    color: "#14532d",
-                    fontSize: "0.85rem"
-                }}
-            >
-                <Lock size={20} style={{ flexShrink: 0, color: "#16a34a" }} />
-                <div>
-                    <strong>Privacidade Total (100% Local no Navegador):</strong> O cálculo do <strong>SHA-512</strong> usa a <em>Web Crypto API</em> nativa da sua própria máquina. O arquivo do seu código-fonte <strong>jamais</strong> sai do seu computador.
-                </div>
-            </div>
+            {/* AVISO LOCAL-FIRST DE PROCESSAMENTO DO HASH */}
+            <StepNotice variant="info" title={AVISOS_ETAPAS.rpcHashLocal.titulo}>
+                {AVISOS_ETAPAS.rpcHashLocal.texto}
+            </StepNotice>
 
             {/* ÁREA DE UPLOAD / DROPZONE PARA GERAR O HASH */}
             <div
@@ -315,12 +301,9 @@ export const StepRpcHash: React.FC<StepRpcHashProps> = ({
             </div>
 
             {/* ALERTA CRÍTICO DE CUSTÓDIA DO ARQUIVO EXATO */}
-            <div className="warning-alert">
-                <AlertTriangle size={20} style={{ flexShrink: 0 }} />
-                <div>
-                    <strong>Regra de Ouro de Custódia Pericial:</strong> Guarde em local seguro (backup imutável/nuvem institucional) <strong>exatamente o mesmo arquivo .zip/.pdf</strong> usado para gerar este Hash! Jamais edite, renomeie arquivos internos ou compacte novamente após o protocolo — alterar 1 único bit mudará completamente o Hash caso você precise comprovar autoria em juízo.
-                </div>
-            </div>
+            <StepNotice variant="danger" title={AVISOS_ETAPAS.rpcHashCustodia.titulo}>
+                {AVISOS_ETAPAS.rpcHashCustodia.texto}
+            </StepNotice>
         </div>
     );
 };

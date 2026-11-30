@@ -1,5 +1,7 @@
 import React from "react";
 import { ModalidadePatente, RelatorioDescritivoPI, RelatorioDescritivoMU } from "../types/TiposPatentes";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
 import { FileText, Plus, Trash2, AlertTriangle, Info, CheckCircle2 } from "lucide-react";
 
 interface StepRelatorioProps {
@@ -101,6 +103,10 @@ export const StepRelatorio: React.FC<StepRelatorioProps> = ({
                         : "O relatório descritivo deve descrever clara e suficientemente a invenção (Art. 24 da LPI), permitindo que um técnico no assunto possa reproduzi-la."}
                 </p>
             </div>
+
+            <StepNotice variant="warning" title={AVISOS_ETAPAS.etapa2Relatorio.titulo}>
+                {AVISOS_ETAPAS.etapa2Relatorio.texto}
+            </StepNotice>
 
             {/* SEÇÃO ESPECÍFICA PARA MODELO DE UTILIDADE (MU) */}
             {isMU ? (

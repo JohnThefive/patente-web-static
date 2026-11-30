@@ -505,4 +505,419 @@ body {
   .step-card {
     padding: 1.25rem;
   }
+
+  .app-legal-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .modal-footer--between {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
+
+/* =========================================================
+   Avisos Contextuais (<StepNotice>) — Contraste WCAG AA
+   ========================================================= */
+.step-notice {
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.15rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.step-notice-icon {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.step-notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.step-notice-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.step-notice-content ul {
+  margin: 0.3rem 0 0 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.step-notice--info {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e3a8a;
+}
+
+.step-notice--warning {
+  background-color: #fffbeb;
+  border-color: #f59e0b;
+  color: #78350f;
+}
+
+.step-notice--danger {
+  background-color: #fef2f2;
+  border-color: #f87171;
+  color: #991b1b;
+}
+
+/* =========================================================
+   Modais Acessíveis (Welcome, ConfirmAction, LegalInfo)
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 200;
+}
+
+.modal-dialog {
+  background: var(--color-surface);
+  color: var(--color-text-main);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.modal-dialog:focus {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.modal-dialog--sm {
+  max-width: 480px;
+}
+
+.modal-dialog--md {
+  max-width: 580px;
+}
+
+.modal-dialog--lg {
+  max-width: 760px;
+}
+
+.modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-header--with-close {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  line-height: 1.3;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #334155;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-btn:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-text-main);
+}
+
+.modal-body {
+  padding: 1.25rem 1.5rem;
+  font-size: 0.92rem;
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.modal-body--scroll {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--color-border);
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.modal-footer--between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.welcome-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.welcome-list-item {
+  line-height: 1.5;
+  color: #0f172a;
+}
+
+.modal-text {
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.modal-text--highlight {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+}
+
+.modal-text--danger {
+  background: #fef2f2;
+  border: 1px solid #f87171;
+  color: #991b1b;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.btn-link {
+  background: transparent;
+  border: none;
+  color: #1e3a8a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: underline;
+  padding: 0.25rem 0.15rem;
+}
+
+.btn-link:hover {
+  color: #172554;
+}
+
+.btn-danger-solid {
+  background-color: #b91c1c;
+  color: #ffffff;
+  border-color: #991b1b;
+}
+
+.btn-danger-solid:hover:not(:disabled) {
+  background-color: #991b1b;
+}
+
+/* Abas do Modal Legal */
+.legal-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem 1.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+  background: #f8fafc;
+  overflow-x: auto;
+}
+
+.legal-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.legal-tab:hover {
+  color: #1e3a8a;
+}
+
+.legal-tab--active {
+  color: #1e3a8a;
+  border-bottom-color: #1e3a8a;
+  background: #ffffff;
+  border-top-left-radius: var(--radius-sm);
+  border-top-right-radius: var(--radius-sm);
+}
+
+.legal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.legal-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.legal-section-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.legal-section-text {
+  font-size: 0.88rem;
+  color: #1e293b;
+  line-height: 1.55;
+}
+
+.legal-section-list {
+  margin: 0.15rem 0 0 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  color: #1e293b;
+}
+
+.inline-external-link {
+  color: #1e3a8a;
+  font-weight: 600;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* =========================================================
+   Rodapé Fixo Institucional / Legal
+   ========================================================= */
+.app-legal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  background: #ffffff;
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.05);
+  padding: 0.65rem 1.5rem;
+}
+
+.app-legal-footer-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.app-legal-footer-note {
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.app-legal-footer-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.footer-link-btn {
+  background: transparent;
+  border: none;
+  color: #1e3a8a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.25rem;
+  text-decoration: underline;
+}
+
+.footer-link-btn:hover {
+  color: #172554;
+}
+
+/* Foco visível acessível (WCAG AA) */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Checklist final de exportação */
+.export-checklist-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: #0f172a;
+  line-height: 1.45;
+}
+
+.export-checklist-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+

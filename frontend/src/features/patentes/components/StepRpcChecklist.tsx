@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { RegistroSoftwareRPCDraft } from "../types/TiposPatentes";
 import { TAXA_ATUAL_RPC_REAIS, CODIGO_GRU_RPC } from "../data/tabelasInpiRpc";
 import { validarHashSha512 } from "../../../services/hashGenerator";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
 import {
     ClipboardCheck,
     Receipt,
@@ -93,6 +95,14 @@ export const StepRpcChecklist: React.FC<StepRpcChecklistProps> = ({
                     </span>
                 </div>
             </div>
+
+            <StepNotice variant="warning" title={AVISOS_ETAPAS.rpcChecklist.titulo}>
+                <ul>
+                    {AVISOS_ETAPAS.rpcChecklist.itens.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                    ))}
+                </ul>
+            </StepNotice>
 
             {/* PAINEL RÁPIDO DE CÓPIA DO HASH SHA-512 PARA O FORMULÁRIO DO INPI */}
             <div

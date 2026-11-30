@@ -132,7 +132,7 @@ No **Patente_web**, a resposta técnica é: **NÃO. O código nunca sai do seu n
 ### Arquitetura de Execução Local:
 
 * **Padrão W3C Nativo:** O cálculo é realizado pela interface nativa `window.crypto.subtle.digest("SHA-512", buffer)`, embutida diretamente no motor de execução dos navegadores modernos (V8 do Chrome, SpiderMonkey do Firefox, WebKit do Safari).
-* **Leitura Direta em Memória RAM:** O arquivo selecionado pelo usuário é lido em formato binário (`ArrayBuffer`) apenas na memória RAM do computador local via JavaScript [`FileReader`](file:///home/joao/Área%20de%20trabalho/Projetos%20/Patente_web/frontend/src/services/hashGenerator.ts#L18-L23).
+* **Leitura Direta em Memória RAM:** O arquivo selecionado pelo usuário é lido em formato binário (`ArrayBuffer`) apenas na memória RAM do computador local via JavaScript ([`hashGenerator.ts`](../../frontend/src/services/hashGenerator.ts)).
 * **Zero Tráfego de Rede:** Não existe nenhuma requisição de upload (`fetch`, `POST`, `axios` ou `WebSocket`).
 * **Auditoria Offline:** Você pode desconectar o computador da internet (desligar o Wi-Fi) e o gerador continuará calculando o Hash perfeitamente.
 
@@ -144,11 +144,11 @@ No **Patente_web**, a resposta técnica é: **NÃO. O código nunca sai do seu n
 > ### Regra de Ouro da Cadeia de Custódia
 > O INPI não guarda cópia do seu código-fonte — ele arquiva apenas o **Hash de 128 caracteres** e a **Declaração de Veracidade**.
 > 
-> Em caso de litígio judicial (acusação de plágio ou invasão de direitos), o juiz ou perito judicial solicitará o arquivo original do código-fonte e calculará o Hash SHA-512. Se o Hash calculado for idêntico ao que consta no Certificado do INPI, a anterioridade está pericialmente comprovada.
+> O hash comprova a **integridade** do arquivo na data do registro, mas não comprova autoria por si só. Em caso de litígio judicial, será necessário apresentar o arquivo original idêntico para recálculo e comparação do hash.
 > 
 > **Recomendações Obrigatórias:**
 > 1. Salve **exatamente o mesmo arquivo `.zip` ou `.pdf`** em pelo menos dois locais seguros e imutáveis (ex: repositório Git com tag assinada, cofre em nuvem institucional e armazenamento físico desconectado).
-> 2. **Nunca** renomeie arquivos internos, não recompacte o zip e não altere linhas de comentário após gerar o Hash. A menor alteração muda o Hash e anula a prova pericial.
+> 2. **Nunca** renomeie arquivos internos, não recompacte o zip e não altere linhas de comentário após gerar o Hash. A menor alteração muda o Hash e compromete a prova pericial.
 
 ---
 
@@ -156,13 +156,12 @@ No **Patente_web**, a resposta técnica é: **NÃO. O código nunca sai do seu n
 
 O módulo de software do **Patente_web** foi projetado seguindo 4 requisitos de segurança estritos:
 
-| Identificador | Requisito | Como o Sistema Garante |
+| Identificador | Requisito | Como o Sistema Atende |
 | :--- | :--- | :--- |
-
-| **[RNF01]** | **Sigilo e Não Retenção de Código (Client-Side Only)** | Processamento 100% no navegador via Web Crypto API. O backend não recebe arquivos de código e não há persistência em banco de dados (`Zero-Storage`). |
-| **[RNF02]** | **Integridade Probatória (Cadeia de Custódia)** | Alertas visuais mandatórios na tela de Hash e no checklist instruindo o arquivamento imutável do arquivo original. |
+| **[RNF01]** | **Sigilo e Não Envio de Código (Client-Side Only)** | Processamento local no navegador via Web Crypto API. A aplicação é estática (sem backend) e não envia arquivos de código pela rede (`connect-src 'self' blob:`). |
+| **[RNF02]** | **Integridade Probatória (Cadeia de Custódia)** | Alertas visuais mandatórios na tela de Hash e no checklist instruindo o arquivamento imutável do arquivo original em ao menos dois locais. |
 | **[RNF03]** | **Sanitização e Validação Estrita de Inputs** | Regex estrito `/^[0-9a-f]{128}$/` no Hash e bloqueio em tempo real de caracteres inválidos; máscara numérica estrita para o número da GRU (`/\D/g`). |
-| **[RNF04]** | **Autenticação e Gestão de Documentos Digitais** | Instrução e bloqueio de adulteração da Declaração de Veracidade (DV), preservando a assinatura digital prévia do INPI e orientando a assinatura via Gov.br / ICP-Brasil. |
+| **[RNF04]** | **Autenticação e Gestão de Documentos Digitais** | Instrução sobre a Declaração de Veracidade (DV) gerada pelo portal do governo e assinatura via Gov.br / ICP-Brasil. |
 
 ---
 

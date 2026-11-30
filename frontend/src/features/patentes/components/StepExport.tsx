@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { PacotePatentePayload } from "../types/TiposPatentes";
 import { exportarPacotePatenteLocal } from "../../../services/docx";
+import { StepNotice } from "../../../components/ui/StepNotice";
+import { AVISOS_ETAPAS } from "../../../data/avisos";
 import {
     Download,
     FileCheck,
@@ -20,6 +22,7 @@ interface StepExportProps {
 
 export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
     const [isExportando, setIsExportando] = useState<boolean>(false);
+    const [revisaoConfirmada, setRevisaoConfirmada] = useState<boolean>(false);
     const [statusMensagem, setStatusMensagem] = useState<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
 
     const isMU = payload.modalidade === "MU";
@@ -55,10 +58,11 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
         avisosPendencias.push("O quadro reivindicatório deve possuir ao menos 1 reivindicação.");
     }
     if (!isResumoValido) {
-        avisosPendencias.push(`O resumo possui ${contagemPalavrasResumo} palavras (o INPI exige entre 50 e 200 palavras).`);
+        avisosPendencias.push(`O resumo possui ${contagemPalavrasResumo} palavras (faixa de referência: 50 a 200 palavras).`);
     }
 
     const handleExportar = async () => {
+        if (!revisaoConfirmada) return;
         setIsExportando(true);
         setStatusMensagem(null);
 
@@ -66,7 +70,7 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
             await exportarPacotePatenteLocal(payload);
             setStatusMensagem({
                 tipo: "sucesso",
-                texto: "Pacote de minutas oficiais (.zip) gerado e baixado com sucesso 100% no seu navegador!"
+                texto: "Pacote de minutas (.zip com arquivos .docx) gerado e baixado localmente no seu navegador."
             });
         } catch (err: any) {
             console.error("Erro ao exportar pacote:", err);
@@ -93,7 +97,7 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
                     6. Revisão Geral e Exportação das Minutas
                 </h2>
                 <p className="step-card-desc">
-                    Revise os dados compilados do pedido e gere o pacote contendo os 4 documentos oficiais (.docx e .pdf) formatados para o protocolo eletrônico do INPI.
+                    Revise os dados compilados do pedido e gere o pacote contendo as 4 minutas (.docx) no seu navegador para conferência final e protocolo eletrônico no INPI.
                 </p>
             </div>
 
@@ -147,7 +151,7 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
                         <strong>{contagemPalavrasResumo}</strong> palavras
                     </p>
                     <p style={{ fontSize: "0.85rem", color: isResumoValido ? "var(--color-success)" : "var(--color-warning)", fontWeight: 600 }}>
-                        {isResumoValido ? "✓ Dentro da meta legal" : "⚠ Ajuste recomendado"}
+                        {isResumoValido ? "✓ Dentro da faixa de referência" : "⚠ Ajuste recomendado"}
                     </p>
                 </div>
             </div>
@@ -167,18 +171,30 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
                 </div>
             )}
 
+            <StepNotice variant="warning" title={AVISOS_ETAPAS.etapa6Checklist.tituloArquivosLocais}>
+                {AVISOS_ETAPAS.etapa6Checklist.textoArquivosLocais}
+            </StepNotice>
+
             {/* Configuração de Exportação */}
             <div style={{ background: "#ffffff", border: "1px solid var(--color-border)", borderRadius: "10px", padding: "1.25rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
                 <h3 style={{ fontSize: "1rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.5rem" }}>
                     <FileCheck size={18} color="var(--color-primary)" />
-                    Opções de Geração
+                    Confirmação e Geração
                 </h3>
 
                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
                     <CheckCircle size={18} color="var(--color-success)" />
-                    <span>Geração local imediata: arquivos <strong>.docx</strong> prontos para edição e protocolo eletrônico no INPI.</span>
+                    <span>Geração local imediata: arquivos <strong>.docx</strong> prontos para revisão final, edição e protocolo no INPI.</span>
                 </div>
 
+                <label className="export-checklist-label">
+                    <input
+                        type="checkbox"
+                        checked={revisaoConfirmada}
+                        onChange={(e) => setRevisaoConfirmada(e.target.checked)}
+                    />
+                    <span>{AVISOS_ETAPAS.etapa6Checklist.textoCheckbox}</span>
+                </label>
 
                 {statusMensagem && (
                     <div
@@ -201,7 +217,12 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
                         className="btn btn-primary"
                         style={{ padding: "0.9rem 2rem", fontSize: "1.05rem" }}
                         onClick={handleExportar}
-                        disabled={isExportando}
+                        disabled={isExportando || !revisaoConfirmada}
+                        title={
+                            !revisaoConfirmada
+                                ? "Marque a confirmação de revisão acima para liberar o download"
+                                : "Gerar e baixar pacote .zip com minutas .docx"
+                        }
                     >
                         {isExportando ? (
                             <>
