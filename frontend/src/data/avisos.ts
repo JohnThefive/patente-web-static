@@ -197,7 +197,7 @@ export const PAGINAS_LEGAIS: Record<
                 paragrafos: [
                     "O Patente_web é uma aplicação web estática executada inteiramente no seu navegador, sem servidor de aplicação próprio.",
                     "A geração das minutas .docx, a validação básica de preenchimento e o cálculo de hash SHA-512 (Web Crypto API) ocorrem localmente no seu dispositivo.",
-                    "O único pedido de rede feito pela aplicação é na mesma origem para carregar os arquivos de modelo (.docx). A Política de Segurança de Conteúdo (CSP) restringe conexões a connect-src 'self' blob:."
+                    "Para montar os documentos Word (.docx), o aplicativo apenas carrega os arquivos de modelo em branco hospedados junto com o próprio site. Além disso, a página usa uma regra de segurança do navegador (CSP) configurada para bloquear conexões com servidores externos."
                 ]
             },
             {
@@ -271,7 +271,7 @@ export const PAGINAS_LEGAIS: Record<
             {
                 subtitulo: "Contato do responsável (art. 18 da LGPD)",
                 paragrafos: [
-                    "Para dúvidas sobre privacidade ou solicitações previstas no art. 18 da LGPD, entre em contato com o responsável pelo projeto pelo e-mail: contato@patente-web.exemplo (substituir pelo e-mail oficial antes da publicação)."
+                    "Para dúvidas sobre privacidade ou solicitações previstas no art. 18 da LGPD, entre em contato com o responsável pelo projeto pelo e-mail: joaogabriel.250111@gmail.com."
                 ]
             }
         ]
@@ -309,7 +309,7 @@ export const PAGINAS_LEGAIS: Record<
             {
                 subtitulo: "Licença do código-fonte",
                 paragrafos: [
-                    "O código-fonte deste projeto está hospedado em repositório público. Caso ainda não haja um arquivo LICENSE na raiz do repositório, recomenda-se adicionar uma licença de código aberto (como MIT ou Apache-2.0) para esclarecer direitos de uso, cópia e modificação."
+                    "O código-fonte deste projeto é aberto e distribuído sob a licença Apache 2.0 (Apache License, Version 2.0), conforme o arquivo LICENSE disponível na raiz do repositório."
                 ]
             }
         ]

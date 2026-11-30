@@ -135,4 +135,4 @@ patente-web-static/
 
 ## 📄 Licença
 
-Recomenda-se adicionar um arquivo `LICENSE` na raiz do repositório (ex.: MIT ou Apache-2.0) para formalizar os termos de uso e redistribuição do código-fonte.
+Este projeto é distribuído sob a licença **Apache 2.0**. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
