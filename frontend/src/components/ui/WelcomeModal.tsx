@@ -34,7 +34,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
                 </div>
             </div>
 
-            <div id="welcome-modal-desc" className="modal-body">
+            <div id="welcome-modal-desc" className="modal-body modal-body--scroll">
                 <ol className="welcome-list">
                     {AVISO_INICIAL.pontos.map((ponto) => (
                         <li key={ponto.id} className="welcome-list-item">

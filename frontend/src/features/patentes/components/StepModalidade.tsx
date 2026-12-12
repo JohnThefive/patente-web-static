@@ -137,7 +137,7 @@ export const StepModalidade: React.FC<StepModalidadeProps> = ({
                         </p>
                     </div>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "1rem" }}>
                         {/* Opção 1: Software Puro / Jogo -> e-RPC */}
                         <div
                             onClick={() => onAlterarModalidade("RPC")}
@@ -155,7 +155,7 @@ export const StepModalidade: React.FC<StepModalidadeProps> = ({
                                 gap: "0.5rem"
                             }}
                         >
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.4rem" }}>
                                 <span style={{ fontWeight: 700, color: "#312e81", display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.95rem" }}>
                                     <Code2 size={18} />
                                     Software Puro, App ou Jogo Digital
@@ -188,7 +188,7 @@ export const StepModalidade: React.FC<StepModalidadeProps> = ({
                                 gap: "0.5rem"
                             }}
                         >
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.4rem" }}>
                                 <span style={{ fontWeight: 700, color: "#1e3a8a", display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.95rem" }}>
                                     <Cpu size={18} />
                                     Patente de Inovação CII (Hardware + Software)
@@ -211,7 +211,7 @@ export const StepModalidade: React.FC<StepModalidadeProps> = ({
             {modalidade === "RPC" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
                     {/* Pilares de Vantagens + Taxa Atual */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.9rem" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "0.9rem" }}>
                         <div style={{ background: "#fefce8", border: "1px solid #fde047", borderRadius: "10px", padding: "1rem" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontWeight: 700, color: "#854d0e", fontSize: "0.9rem", marginBottom: "0.3rem" }}>
                                 <Receipt size={17} /> Taxa Atual: {TAXA_ATUAL_RPC_REAIS} (GRU {CODIGO_GRU_RPC})
@@ -255,7 +255,7 @@ export const StepModalidade: React.FC<StepModalidadeProps> = ({
                             <HelpCircle size={18} color="var(--color-primary)" />
                             <span>Guia Rápido: O que você precisa saber sobre o Registro de Software no Brasil</span>
                         </div>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "0.85rem" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "0.85rem" }}>
                             {FAQ_JURIDICO_SOFTWARE.map((item, idx) => (
                                 <div
                                     key={idx}

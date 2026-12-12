@@ -102,7 +102,7 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
             </div>
 
             {/* Painel de Conferência dos Componentes */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "1rem" }}>
                 <div style={{ background: "var(--color-surface-muted)", border: "1px solid var(--color-border)", borderRadius: "10px", padding: "1rem" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--color-primary)", fontWeight: 700, marginBottom: "0.4rem" }}>
                         <FileText size={18} />
@@ -214,8 +214,7 @@ export const StepExport: React.FC<StepExportProps> = ({ payload }) => {
                 <div style={{ marginTop: "0.5rem" }}>
                     <button
                         type="button"
-                        className="btn btn-primary"
-                        style={{ padding: "0.9rem 2rem", fontSize: "1.05rem" }}
+                        className="btn btn-primary btn-export-primary"
                         onClick={handleExportar}
                         disabled={isExportando || !revisaoConfirmada}
                         title={

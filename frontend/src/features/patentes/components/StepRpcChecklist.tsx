@@ -165,12 +165,12 @@ export const StepRpcChecklist: React.FC<StepRpcChecklistProps> = ({
                     borderRadius: "10px",
                     padding: "1.25rem",
                     display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))",
                     gap: "1.25rem"
                 }}
             >
                 <div className="form-group">
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
                         <label className="form-label" htmlFor="rpc_num_gru">
                             <span style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
                                 <Receipt size={16} color="var(--color-primary)" />

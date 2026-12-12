@@ -454,7 +454,7 @@ export const App: React.FC = () => {
                         <ChevronLeft size={18} /> Voltar
                     </button>
 
-                    <div style={{ fontSize: "0.875rem", color: "var(--color-text-muted)", fontWeight: 500 }}>
+                    <div className="wizard-footer-status">
                         Etapa <strong>{etapaEfetiva}</strong> de <strong>{totalEtapas}</strong>
                     </div>
 
@@ -473,7 +473,7 @@ export const App: React.FC = () => {
                             Próximo <ChevronRight size={18} />
                         </button>
                     ) : (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", color: "var(--color-success)", fontWeight: 600 }}>
+                        <div className="wizard-footer-done">
                             <Check size={18} />{" "}
                             {isRpc ? "Checklist e Hash prontos para o INPI" : "Etapa final de exportação"}
                         </div>

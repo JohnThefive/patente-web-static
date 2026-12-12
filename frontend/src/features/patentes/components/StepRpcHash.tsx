@@ -205,7 +205,7 @@ export const StepRpcHash: React.FC<StepRpcHashProps> = ({
                         <span>Resumo Digital Hash (Algoritmo Oficial: SHA-512) *</span>
                     </label>
 
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
                         <span
                             style={{
                                 fontSize: "0.78rem",

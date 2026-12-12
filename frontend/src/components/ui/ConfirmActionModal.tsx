@@ -50,7 +50,7 @@ export const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
                 </button>
             </div>
 
-            <div id="confirm-action-desc" className="modal-body">
+            <div id="confirm-action-desc" className="modal-body modal-body--scroll">
                 <p className="modal-text">{config.mensagem}</p>
                 <p className="modal-text modal-text--highlight">{config.recomendacao}</p>
                 {config.alertaExtra && (

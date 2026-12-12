@@ -41,14 +41,14 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
 
         previousFocusRef.current = document.activeElement as HTMLElement | null;
 
-        // Move o foco para o primeiro elemento focável ou para o próprio diálogo
+        // Move o foco para o primeiro elemento focável ou para o próprio diálogo sem forçar rolagem
         const dialogEl = dialogRef.current;
         if (dialogEl) {
             const focusables = dialogEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
             if (focusables.length > 0) {
-                focusables[0].focus();
+                focusables[0].focus({ preventScroll: true });
             } else {
-                dialogEl.focus();
+                dialogEl.focus({ preventScroll: true });
             }
         }
 

@@ -105,7 +105,7 @@ export const StepReinvidicacoes: React.FC<StepReinvidicacoesProps> = ({
                     return (
                         <div key={index} className="reivindicacao-card">
                             <div className="reivindicacao-header">
-                                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                                <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.6rem" }}>
                                     <span style={{
                                         background: "var(--color-primary)",
                                         color: "white",
@@ -118,7 +118,7 @@ export const StepReinvidicacoes: React.FC<StepReinvidicacoesProps> = ({
                                     </span>
 
                                     {!isPrimeira ? (
-                                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
                                             <select
                                                 className="form-select"
                                                 style={{ width: "auto", padding: "0.3rem 0.6rem", fontSize: "0.8rem" }}
