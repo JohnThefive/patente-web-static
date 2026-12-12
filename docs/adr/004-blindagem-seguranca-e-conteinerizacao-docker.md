@@ -17,15 +17,16 @@ Com a migração do **Patente_web** para uma SPA estática hospedada no GitHub P
 ## Decisões Arquiteturais
 
 ### 1. Medidas de Segurança na Camada Frontend
-* **Content Security Policy (CSP) em `frontend/index.html`:** política declarada no `<head>` restringindo conexões a `connect-src 'self' blob:`, `object-src 'none'` e `base-uri 'self'`.
+* **Content Security Policy (CSP) em `frontend/index.html`:** política declarada no `<head>` restringindo execução e conexões a `script-src 'self'` (sem `'unsafe-inline'` no build de produção), `connect-src 'self' blob:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'none'` e `upgrade-insecure-requests`.
+* **Subresource Integrity (SRI SHA-384) em `frontend/viteSecurityPlugin.ts`:** plugin Vite zero-dependência que injeta `integrity="sha384-..."` nos scripts e folhas de estilo gerados no build de produção, preservando o HMR em desenvolvimento.
 * **Remoção local de metadados EXIF via `<canvas>`:** ao anexar figuras PNG/JPEG (`frontend/src/utils/sanitizeImage.ts`), a imagem é validada (formato PNG/JPEG, limite de 5 MB por imagem e até 20 figuras por pedido) e recodificada localmente em `<canvas>` antes de ser gravada no IndexedDB.
 * **Transparência e Avisos Contextuais:** modal inicial versionado (`localStorage` armazena apenas booleano + versão), rodapé fixo com páginas de Segurança, Privacidade (LGPD) e Termos de Uso, avisos contextuais por etapa (`<StepNotice>`) e detecção de `navigator.storage.persist()` / modo privado.
 * **Confirmação em Ações Destrutivas:** modal acessível exigindo confirmação antes de sobrescrever ou apagar o rascunho, com opção de baixar backup `.json` antes e alerta para importar apenas arquivos de origem confiável.
 * **Sem cookies nem analytics:** nenhum rastreador de terceiros é incluído no bundle.
 
 ### 2. Empacotamento e Hospedagem Estática
-* **GitHub Pages (`.github/workflows/deploy.yml`):** build estático gerado com `vite build` (`base: './'`) e publicado diretamente como site estático.
-* **Docker Opcional (`frontend/Dockerfile` + `frontend/nginx.conf`):** mantido como opção para auto-hospedagem estática em Nginx multi-stage (`node:22-alpine` → `nginx:alpine`), sem necessidade de container de backend ou LibreOffice.
+* **GitHub Pages e CI/CD endurecido (`.github/workflows/deploy.yml`, `.github/workflows/codeql.yml`, `.github/dependabot.yml`):** build estático gerado com `npm ci` estrito, auditoria automática `npm audit --omit=dev --audit-level=high`, testes automatizados (`npm test`), `vite build` (`base: './'`) com SRI, GitHub Actions fixadas por commit SHA, permissões mínimas por job, análise estática **CodeQL** e atualizações automáticas via **Dependabot** (`npm`, `github-actions` e `docker`).
+* **Docker Opcional (`frontend/Dockerfile` + `frontend/nginx.conf` + `frontend/security-headers.inc`):** mantido como opção para auto-hospedagem estática em Nginx multi-stage sem privilégios de root (`node:22-alpine` → `nginxinc/nginx-unprivileged:alpine`, porta `8080`), com cabeçalhos HTTP endurecidos (`Content-Security-Policy` com `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`) replicados também em `location /assets/`.
 
 ---
 

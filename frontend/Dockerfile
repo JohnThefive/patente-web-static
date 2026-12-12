@@ -1,5 +1,5 @@
 # ==============================================================================
-# Dockerfile Frontend — Patente_web (React + Vite + Nginx Alpine Multi-stage)
+# Dockerfile Frontend — Patente_web (React + Vite + Nginx Unprivileged Multi-stage)
 # ==============================================================================
 
 # Estágio 1: Build da aplicação React/Vite com Node.js
@@ -11,25 +11,22 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Copia o código-fonte e gera o build de produção
+# Copia o código-fonte e gera o build estático de produção (com SRI e CSP estrita)
 COPY . .
-
-# Permite injetar a URL da API em tempo de build se necessário
-ARG VITE_API_URL=""
-ENV VITE_API_URL=$VITE_API_URL
-
 RUN npm run build
 
-# Estágio 2: Imagem leve de produção com Nginx Alpine (~25MB)
-FROM nginx:alpine
+# Estágio 2: Imagem leve de produção com Nginx Alpine sem privilégios de root (UID 101)
+FROM nginxinc/nginx-unprivileged:alpine
 
-# Remove configuração padrão do Nginx e adiciona a nossa otimizada
-RUN rm -rf /etc/nginx/conf.d/*
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Substitui a configuração padrão do Nginx pela configuração endurecida (porta 8080)
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=nginx:nginx security-headers.inc /etc/nginx/conf.d/security-headers.inc
 
 # Copia os arquivos estáticos compilados do estágio 1
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder --chown=nginx:nginx /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+USER nginx
+
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]

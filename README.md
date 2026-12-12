@@ -86,7 +86,7 @@ npm run preview # Pré-visualiza o build estático localmente
 ```bash
 cd frontend
 docker build -t patente-web-static .
-docker run -p 8080:80 patente-web-static
+docker run -p 8080:8080 patente-web-static
 ```
 
 ---
