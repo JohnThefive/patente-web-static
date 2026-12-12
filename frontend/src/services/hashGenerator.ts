@@ -5,6 +5,8 @@
  * Nenhum byte do código-fonte do pesquisador trafega pela rede (Zero-Storage).
  */
 
+export const MAX_ARQUIVO_HASH_BYTES = 500 * 1024 * 1024; // 500 MB (evita exaustão de RAM na aba)
+
 export interface ValidacaoHashResultado {
     valido: boolean;
     tamanho: number;
@@ -27,11 +29,21 @@ function bufferParaHex(buffer: ArrayBuffer): string {
 /**
  * [RF05] Gera o resumo digital Hash SHA-512 de um arquivo local (.zip, .pdf, código-fonte, etc.)
  * diretamente no navegador do usuário.
+ *
+ * Segurança: calcula o hash exclusivamente sobre os bytes brutos do arquivo,
+ * SEM descompactar arquivos .zip/.gz (imune a ZIP bombs).
  */
 export async function gerarHashSha512Arquivo(arquivo: File): Promise<string> {
     if (!globalThis.crypto || !globalThis.crypto.subtle) {
         throw new Error(
             "A Web Crypto API não está disponível neste contexto do navegador (acesse via localhost ou HTTPS)."
+        );
+    }
+
+    if (arquivo.size > MAX_ARQUIVO_HASH_BYTES) {
+        const mb = (arquivo.size / (1024 * 1024)).toFixed(1);
+        throw new Error(
+            `O arquivo tem ${mb} MB e excede o limite seguro do navegador (${MAX_ARQUIVO_HASH_BYTES / (1024 * 1024)} MB). Para pacotes maiores, gere o SHA-512 via terminal (sha512sum) e cole o hash abaixo.`
         );
     }
 

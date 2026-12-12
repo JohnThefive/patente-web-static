@@ -11,6 +11,45 @@ import {
 import { useDebounce } from "./useDebounce";
 
 const IDB_KEY_RASCUNHO = "patente_draft_v1";
+export const MAX_RASCUNHO_JSON_BYTES = 2 * 1024 * 1024; // 2 MB máximo para backup .json
+const MODALIDADES_VALIDAS: ReadonlySet<ModalidadePatente> = new Set([
+    "PI",
+    "MU",
+    "CII_SOFTWARE",
+    "RPC"
+]);
+const CHAVES_PROIBIDAS = new Set(["__proto__", "constructor", "prototype"]);
+
+/**
+ * Faz parse seguro do backup .json bloqueando prototype pollution,
+ * validando modalidade e descartando qualquer imagem_base64 embutida no JSON.
+ */
+export function validarESanitizarJsonRascunho(conteudo: string): PacotePatentePayload {
+    const dados = JSON.parse(conteudo, (chave, valor) => {
+        if (CHAVES_PROIBIDAS.has(chave)) {
+            return undefined;
+        }
+        return valor;
+    }) as Partial<PacotePatentePayload> | null;
+
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
+        throw new Error("Arquivo JSON inválido ou incompatível com o formato de rascunho.");
+    }
+
+    if (!dados.modalidade || !MODALIDADES_VALIDAS.has(dados.modalidade)) {
+        throw new Error("Modalidade inválida ou ausente no arquivo JSON importado.");
+    }
+
+    const normalizado = normalizarRascunhoSalvo(dados);
+    return {
+        ...normalizado,
+        desenhos: (Array.isArray(normalizado.desenhos) ? normalizado.desenhos : []).map((d) => ({
+            numero_figura: String(d?.numero_figura ?? ""),
+            descricao_breve: String(d?.descricao_breve ?? ""),
+            imagem_base64: null
+        }))
+    };
+}
 
 export const RASCUNHO_RPC_PADRAO: RegistroSoftwareRPCDraft = {
     hash_resumo: "",
@@ -217,18 +256,18 @@ export function usePatenteDraft() {
         saveAs(blob, `Rascunho_INPI_${rascunho.modalidade}_${dataStr}.json`);
     }, [rascunho]);
 
-    // Importa um rascunho de arquivo JSON
+    // Importa um rascunho de arquivo JSON com validação defensiva de tamanho e schema
     const importarRascunhoJson = useCallback((file: File): Promise<void> => {
         return new Promise((resolve, reject) => {
+            if (file.size > MAX_RASCUNHO_JSON_BYTES) {
+                reject(new Error("O arquivo JSON excede o limite máximo de 2 MB."));
+                return;
+            }
             const reader = new FileReader();
             reader.onload = async (event) => {
                 try {
                     const conteudo = event.target?.result as string;
-                    const dados = JSON.parse(conteudo) as Partial<PacotePatentePayload>;
-                    if (!dados.modalidade) {
-                        throw new Error("Arquivo JSON inválido ou incompatível com o formato de rascunho.");
-                    }
-                    const normalizado = normalizarRascunhoSalvo(dados);
+                    const normalizado = validarESanitizarJsonRascunho(conteudo);
                     setRascunho(normalizado);
                     await set(IDB_KEY_RASCUNHO, normalizado);
                     setStatusPersistencia("salvo");

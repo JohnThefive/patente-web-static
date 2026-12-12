@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
     AVISO_INICIAL,
     AVISO_INICIAL_VERSAO,
+    DATA_ATUALIZACAO_DOCUMENTOS_LEGAIS,
     STORAGE_KEY_AVISO_ACEITO,
     PAGINAS_LEGAIS,
     lerAceiteAvisoInicial,
@@ -117,6 +118,8 @@ describe("Modal inicial (1ª visita) e qualidade do texto", () => {
         expect(html).toContain('aria-modal="true"');
         expect(html).toContain(AVISO_INICIAL.titulo);
         expect(html).toContain(AVISO_INICIAL.textoBotaoAceite);
+        expect(html).toContain("Termos de Uso e Aviso Legal");
+        expect(html).toContain("Política de Privacidade (LGPD)");
         expect(html).toContain("Saiba mais");
     });
 
@@ -218,9 +221,19 @@ describe("Rodapé fixo, páginas legais e componente StepNotice", () => {
         expect(htmlPrivacidade).toContain("art. 6º");
         expect(htmlPrivacidade).toContain("art. 7º");
         expect(htmlPrivacidade).toContain("art. 18");
+        expect(htmlPrivacidade).toContain(`Última atualização: ${DATA_ATUALIZACAO_DOCUMENTOS_LEGAIS}`);
         expect(htmlPrivacidade).toContain("github-general-privacy-statement");
         expect(htmlPrivacidade.toLowerCase()).not.toContain("100% conforme");
         expect(htmlPrivacidade.toLowerCase()).not.toContain("certificado lgpd");
+
+        const htmlTermos = renderToStaticMarkup(
+            <LegalInfoModal
+                secaoAtiva="termos"
+                onChangeSecao={() => {}}
+                onClose={() => {}}
+            />
+        );
+        expect(htmlTermos).toContain(`Última atualização: ${DATA_ATUALIZACAO_DOCUMENTOS_LEGAIS}`);
     });
 
     it("renderiza StepNotice nas variantes info, warning e danger", () => {

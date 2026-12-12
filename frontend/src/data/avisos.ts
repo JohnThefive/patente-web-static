@@ -4,7 +4,8 @@
  * nos avisos para que o modal inicial seja exibido novamente.
  */
 
-export const AVISO_INICIAL_VERSAO = "2026-11-v1";
+export const AVISO_INICIAL_VERSAO = "2026-12-v2";
+export const DATA_ATUALIZACAO_DOCUMENTOS_LEGAIS = "12 de dezembro de 2026";
 export const STORAGE_KEY_AVISO_ACEITO = "patente_web_aviso_aceito";
 
 export type LegalSectionId = "seguranca" | "privacidade" | "termos";
@@ -72,8 +73,9 @@ export const AVISO_INICIAL = {
             texto: "Não use em computador público ou compartilhado e não divulgue a invenção antes do depósito."
         }
     ],
-    textoBotaoAceite: "Entendi e quero continuar",
-    textoLinkSaibaMais: "Saiba mais sobre segurança, privacidade e termos"
+    textoConfirmacaoLegal: "Ao continuar, você declara ciência dos documentos abaixo:",
+    textoBotaoAceite: "Li os Termos e Começar meu Rascunho",
+    textoLinkSaibaMais: "Saiba mais sobre segurança"
 } as const;
 
 export const AVISOS_CABECALHO = {
@@ -184,6 +186,7 @@ export const PAGINAS_LEGAIS: Record<
         id: LegalSectionId;
         rotuloMenu: string;
         titulo: string;
+        ultimaAtualizacao: string;
         secoes: Array<{ subtitulo: string; paragrafos: string[]; lista?: string[] }>;
     }
 > = {
@@ -191,6 +194,7 @@ export const PAGINAS_LEGAIS: Record<
         id: "seguranca",
         rotuloMenu: "Como funciona e segurança",
         titulo: "Como funciona e segurança",
+        ultimaAtualizacao: DATA_ATUALIZACAO_DOCUMENTOS_LEGAIS,
         secoes: [
             {
                 subtitulo: "Arquitetura local-first (sem backend)",
@@ -234,6 +238,7 @@ export const PAGINAS_LEGAIS: Record<
         id: "privacidade",
         rotuloMenu: "Política de Privacidade (LGPD)",
         titulo: "Política de Privacidade (LGPD — Lei nº 13.709/2018)",
+        ultimaAtualizacao: DATA_ATUALIZACAO_DOCUMENTOS_LEGAIS,
         secoes: [
             {
                 subtitulo: "Princípios adotados",
@@ -280,6 +285,7 @@ export const PAGINAS_LEGAIS: Record<
         id: "termos",
         rotuloMenu: "Termos de Uso e Aviso Legal",
         titulo: "Termos de Uso e Aviso Legal",
+        ultimaAtualizacao: DATA_ATUALIZACAO_DOCUMENTOS_LEGAIS,
         secoes: [
             {
                 subtitulo: "Natureza da ferramenta e ausência de vínculo com o INPI",

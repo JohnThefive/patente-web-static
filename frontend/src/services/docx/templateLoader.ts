@@ -13,6 +13,12 @@ const templateCache = new Map<string, ArrayBuffer>();
  * respeitando o base URL configurado pelo Vite (compatível com GitHub Pages).
  */
 export function getTemplateUrl(caminhoRelativo: string): string {
+    if (
+        /(?:^[a-zA-Z][a-zA-Z0-9+.-]*:|\/\/|\.\.)/.test(caminhoRelativo.trim())
+    ) {
+        throw new Error("Caminho de template inválido: apenas arquivos locais da mesma origem são permitidos.");
+    }
+
     const baseUrl = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
     const caminhoLimpo = caminhoRelativo.replace(/^\//, "");
     const path = `${baseUrl}/templates/${caminhoLimpo}`;

@@ -107,6 +107,16 @@ export const LegalInfoModal: React.FC<LegalInfoModalProps> = ({
                 aria-labelledby={`tab-${secaoAtiva}`}
                 className="modal-body modal-body--scroll"
             >
+                <p
+                    style={{
+                        fontSize: "0.8rem",
+                        color: "var(--color-text-muted)",
+                        marginTop: 0,
+                        marginBottom: "1rem"
+                    }}
+                >
+                    Última atualização: {pagina.ultimaAtualizacao}
+                </p>
                 {pagina.secoes.map((secao, idx) => (
                     <section key={idx} className="legal-section">
                         <h3 className="legal-section-title">{secao.subtitulo}</h3>
